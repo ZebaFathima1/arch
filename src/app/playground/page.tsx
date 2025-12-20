@@ -4,14 +4,11 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Zap } from "lucide-react";
 import axios from "axios";
-
 import PlaygroundBackground from "@/components/PlaygroundBackground";
 import PlaygroundHero from "@/components/PlaygroundHero";
 import InputCard from "@/components/InputCard";
 import OutputCard from "@/components/OutputCard";
 import AutoFixVisualizer from "@/components/AutoFixVisualizer";
-
-const BACKEND_URL = "http://127.0.0.1:8000"; // 🔥 HARD-CODED (SAFE FOR NOW)
 
 export default function Playground() {
   const [bugDescription, setBugDescription] = useState("");
@@ -35,58 +32,37 @@ export default function Playground() {
     };
   }, []);
 
-  // --------------------------------------
-  // FIX CODE HANDLER (CORRECT VERSION)
-  // --------------------------------------
   const handleFixCode = async () => {
-    if (!brokenCode.trim()) {
-      setError("Please provide broken code.");
+    if (!bugDescription.trim() || !brokenCode.trim()) {
+      setError("Please provide both bug description and broken code.");
       return;
     }
-
     setLoading(true);
+    window.dispatchEvent(new CustomEvent("afx-processing"));
     setError("");
     setShowSuccess(false);
-    setFixedCode("");
-    setVisibleLines([]);
-    window.dispatchEvent(new CustomEvent("afx-processing"));
-
     try {
-      const response = await axios.post(
-        `${BACKEND_URL}/fix-code`,
-        {
-          buggy_code: brokenCode, // 🔥 MATCHES FASTAPI
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      console.log("API RESPONSE:", response.data); // 🔍 DEBUG
-
+      const response = await axios.post(process.env.NEXT_PUBLIC_BACKEND_URL + "/fix", {
+        bug_description: bugDescription,
+        broken_code: brokenCode,
+      });
       const fixed = response.data.fixed_code || "";
       setFixedCode(fixed);
-
+      setVisibleLines([]);
       const lines = fixed.split("\n");
       let idx = 0;
-
-      const timer = setInterval(() => {
+      const t = setInterval(() => {
         setVisibleLines((prev) => [...prev, lines[idx]]);
         idx++;
-
         if (idx >= lines.length) {
-          clearInterval(timer);
+          clearInterval(t);
           setLoading(false);
           setTimeout(() => setShowSuccess(true), 120);
           window.dispatchEvent(new CustomEvent("afx-done"));
         }
       }, 40);
-
-    } catch (err: any) {
-      console.error("API ERROR:", err?.response?.data || err.message);
-      setError("Failed to fix the code. Backend request failed.");
+    } catch (err) {
+      setError("Failed to fix code. Please try again.");
       setLoading(false);
     }
   };
@@ -104,28 +80,25 @@ export default function Playground() {
       <PlaygroundBackground />
       <div className="relative z-20">
         <PlaygroundHero />
-
         <div className="max-w-7xl mx-auto px-4 py-12">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-            <InputCard
-              bugDescription={bugDescription}
-              setBugDescription={setBugDescription}
-              brokenCode={brokenCode}
-              setBrokenCode={setBrokenCode}
-            />
+            <div>
+              <InputCard
+                bugDescription={bugDescription}
+                setBugDescription={setBugDescription}
+                brokenCode={brokenCode}
+                setBrokenCode={setBrokenCode}
+              />
+            </div>
 
-            <OutputCard
-              fixedCode={fixedCode}
-              visibleLines={visibleLines}
-              showSuccess={showSuccess}
-              copyToClipboard={copyToClipboard}
-              copied={copied}
-            />
+            <div>
+              <OutputCard fixedCode={fixedCode} visibleLines={visibleLines} showSuccess={showSuccess} copyToClipboard={copyToClipboard} copied={copied} />
+            </div>
           </div>
 
           <div className="mt-10 flex flex-col items-center">
             <motion.button
-              whileHover={{ scale: 1.03 }}
+              whileHover={{ scale: 1.03, boxShadow: '0 8px 30px rgba(14, 165, 233, 0.18)' }}
               whileTap={{ scale: 0.98 }}
               onClick={handleFixCode}
               disabled={loading}
@@ -134,12 +107,7 @@ export default function Playground() {
               <Zap />
               {loading ? "Fixing…" : "Fix Code"}
             </motion.button>
-
-            {error && (
-              <p className="text-red-400 text-center mt-4">
-                {error}
-              </p>
-            )}
+            {error && <p className="text-red-400 text-center mt-4">{error}</p>}
           </div>
         </div>
       </div>

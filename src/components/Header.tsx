@@ -10,6 +10,7 @@ const navItems = [
   { href: "/how-it-works", label: "How It Works" },
   { href: "/about", label: "About" },
   { href: "/docs", label: "Docs" },
+  { href: "/features", label: "Features" }, // Added link to Features page
 ];
 
 export default function Header() {

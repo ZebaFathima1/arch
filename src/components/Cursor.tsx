@@ -12,12 +12,8 @@ export default function Cursor() {
 
   useEffect(() => {
     // detect if current route is playground; only enable trail when on that route
-    const isPlayground =
-      typeof window !== "undefined" &&
-      window.location &&
-      window.location.pathname.startsWith("/playground");
-    if (isPlayground && document.body)
-      document.body.classList.add("playground-active");
+    const isPlayground = typeof window !== "undefined" && window.location && window.location.pathname.startsWith("/playground");
+    if (isPlayground && document.body) document.body.classList.add("playground-active");
     const setTransform = (
       el: HTMLElement | null,
       x: number,
@@ -49,12 +45,7 @@ export default function Cursor() {
       // trailing blur (lags more) only visible on Playground route
       posTrail.current.x += (mouse.current.x - posTrail.current.x) * 0.06;
       posTrail.current.y += (mouse.current.y - posTrail.current.y) * 0.06;
-      setTransform(
-        trail.current,
-        posTrail.current.x - 6,
-        posTrail.current.y - 6,
-        1,
-      );
+      setTransform(trail.current, posTrail.current.x - 6, posTrail.current.y - 6, 1);
       raf = requestAnimationFrame(follow);
     };
 
@@ -85,11 +76,7 @@ export default function Cursor() {
         el.removeEventListener("mouseleave", leave);
       });
       cancelAnimationFrame(raf);
-      if (
-        document.body &&
-        document.body.classList.contains("playground-active")
-      )
-        document.body.classList.remove("playground-active");
+      if (document.body && document.body.classList.contains("playground-active")) document.body.classList.remove("playground-active");
     };
   }, []);
 
@@ -98,10 +85,7 @@ export default function Cursor() {
       <div
         ref={trail}
         className="pointer-events-none fixed left-0 top-0 z-20 h-14 w-14 rounded-full cursor-trail"
-        style={{
-          transform: "translate3d(-9999px,-9999px,0)",
-          transition: "opacity .18s,transform .08s",
-        }}
+        style={{ transform: "translate3d(-9999px,-9999px,0)", transition: "opacity .18s,transform .08s" }}
       />
       <div
         ref={ring}
