@@ -106,7 +106,7 @@ export default function Docs() {
               </p>
               <div className="bg-gray-800 rounded-lg p-4 font-mono text-sm">
                 <p className="text-cyan-400">
-                  Authorization: Bearer YOUR_API_KEY
+                  Authorization: Bearer {process.env.NEXT_PUBLIC_API_KEY}
                 </p>
               </div>
               <p className="text-gray-300 mt-4">

@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FileText, Cpu, CheckCircle } from "lucide-react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import dynamic from "next/dynamic";
+import axios from "axios";
 
 const SectionBackground = dynamic(
   () => import("@/components/SectionBackground"),
@@ -37,6 +38,9 @@ export default function HowItWorks() {
   const pathRefs = useRef<SVGPathElement[]>([]);
   const nodeRefs = useRef<HTMLDivElement[]>([]);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [buggyCode, setBuggyCode] = useState("");
+  const [fixedCode, setFixedCode] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const prefersReduced =
@@ -102,6 +106,21 @@ export default function HowItWorks() {
       ctx && ctx.revert && ctx.revert();
     };
   }, []);
+
+  const handleFixCode = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.post("http://localhost:8000/fix-code", {
+        code: buggyCode,
+      });
+      setFixedCode(response.data.fixedCode);
+    } catch (error) {
+      console.error("Error fixing code:", error);
+      setFixedCode("An error occurred while fixing the code.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <section className="py-20 px-4 relative">
@@ -172,6 +191,32 @@ export default function HowItWorks() {
               </motion.div>
             ))}
           </div>
+        </div>
+
+        {/* Code fixing section */}
+        <div className="mt-16">
+          <h3 className="text-2xl font-semibold mb-4">Fix Your Code</h3>
+          <textarea
+            placeholder="Enter buggy code here..."
+            value={buggyCode}
+            onChange={(e) => setBuggyCode(e.target.value)}
+            className="w-full h-32 p-4 text-sm rounded-lg border border-gray-300 focus:ring-2 focus:ring-autofix-cyan/50 focus:outline-none resize-none"
+          ></textarea>
+          <button
+            onClick={handleFixCode}
+            disabled={loading}
+            className="mt-4 px-6 py-3 text-sm font-semibold rounded-lg bg-autofix-cyan text-white hover:bg-autofix-cyan/90 transition-all disabled:opacity-50"
+          >
+            {loading ? "Fixing..." : "Fix Code"}
+          </button>
+          {fixedCode && (
+            <div className="mt-6">
+              <h4 className="text-lg font-semibold mb-2">Fixed Code:</h4>
+              <pre className="p-4 text-sm rounded-lg bg-gray-800 overflow-x-auto">
+                {fixedCode}
+              </pre>
+            </div>
+          )}
         </div>
       </div>
     </section>

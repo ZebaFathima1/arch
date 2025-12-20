@@ -29,18 +29,6 @@
   --glass-border: rgba(125, 200, 255, 0.08);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-accent: var(--accent-cyan);
-  --color-accent-blue: var(--accent-blue);
-  --color-accent-steel: var(--accent-steel);
-  --color-accent-silver: var(--accent-silver);
-  --color-accent-dark: var(--accent-dark);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
 .dark {
   --background: #05060a;
   --foreground: #e6eef6;

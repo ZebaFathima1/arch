@@ -42,9 +42,14 @@ export default function Playground() {
     setError("");
     setShowSuccess(false);
     try {
+      // Add API key to the request headers
       const response = await axios.post(process.env.NEXT_PUBLIC_BACKEND_URL + "/fix", {
         bug_description: bugDescription,
         broken_code: brokenCode,
+      }, {
+        headers: {
+          Authorization: `Bearer ${process.env.NEXT_PUBLIC_API_KEY}`,
+        },
       });
       const fixed = response.data.fixed_code || "";
       setFixedCode(fixed);
