@@ -17,3 +17,7 @@ export async function getSupabaseClient() {
 }
 
 export default getSupabaseClient;
+
+// Public auth origin for client-side flows (mirrors `.env.local` key)
+export const AUTH_JAVASCRIPT_ORIGIN =
+  process.env.NEXT_PUBLIC_AUTH_JAVASCRIPT_ORIGIN || "http://localhost:3000";
